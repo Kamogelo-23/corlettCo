@@ -1,0 +1,63 @@
+CORLETT-WEB Recovery Summary (2026-04-07)
+
+1) Current blocker
+- MySQL Workbench is installed, but MySQL Server binaries are missing.
+- Confirmed by checks:
+  - C:\Program Files\MySQL contains only "MySQL Workbench 8.0 CE"
+  - C:\xampp does not exist
+  - Docker daemon is not running (cannot use docker mysql fallback)
+- Result: backend endpoints that query DB return 500 while MySQL server is unavailable.
+
+2) Backend hardening already applied
+- Added health endpoint:
+  - GET /api/health in Backend/index.js
+  - Returns DB connected/disconnected status with error details in non-prod.
+- Added shared server error utility:
+  - Backend/utils/sendServerError.js
+- Updated controllers to use structured error logging/response:
+  - Backend/controllers/productController.js
+  - Backend/controllers/authController.js
+  - Backend/controllers/cartController.js
+  - Backend/controllers/orderController.js
+  - Backend/controllers/adminController.js
+  - Backend/controllers/inventoryController.js
+
+3) Checkout/payment flow implementation status (already completed)
+- Paystack verify endpoint and order finalization logic implemented.
+- Frontend callback verification implemented in cart flow.
+- Migration files for orders payment fields created.
+
+4) Environment values currently in Backend/.env
+- DB_HOST=localhost
+- DB_USER=root
+- DB_PASSWORD=
+- DB_NAME=corlett_co
+- PORT=5000
+
+5) Required action now (outside repo code)
+Install MySQL Server 8.0 (Server only).
+
+Install recommendations:
+- Port: 3306
+- Service name: MySQL80
+- Data dir: C:\ProgramData\MySQL\MySQL Server 8.0\Data
+- Root user: root
+- Root password: set as preferred (if non-empty, update Backend/.env)
+
+6) Post-install verification commands (PowerShell)
+- Get-Service MySQL80 | Select-Object Name,Status,StartType
+- netstat -ano | findstr :3306
+
+7) Migration command after server is running
+- cd C:\Users\nimro\Desktop\CORLETT-WEB
+- node .\Backend\migrations\run_order_payment_migration.js
+
+8) API verification after migration
+- Start backend and test:
+  - http://localhost:5000/api/health
+  - http://localhost:5000/api/products?category=Men
+
+9) Expected outcome
+- /api/health returns status ok + db connected
+- /api/products returns product array (no 500)
+- Checkout verify flow can finalize paid orders once DB is available
