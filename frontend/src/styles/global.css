@@ -587,6 +587,23 @@ textarea {
   margin-top: 0.7rem;
 }
 
+.input-with-action {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.input-with-action .input-field {
+  flex: 1 1 auto;
+}
+
+.pin-toggle-btn {
+  flex: 0 0 auto;
+  min-height: 2.85rem;
+  padding-inline: 0.95rem;
+  white-space: nowrap;
+}
+
 .input-label {
   color: var(--text-strong);
   font-size: 0.92rem;
@@ -779,6 +796,15 @@ textarea {
 
   .auth-switch {
     grid-template-columns: 1fr;
+  }
+
+  .input-with-action {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pin-toggle-btn {
+    width: 100%;
   }
 
   .hero-btn,

@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 import { apiRequest } from '../lib/api';
 
 const Account = () => {
-  const [registerForm, setRegisterForm] = useState({ name: '', email: '', password: '' });
-  const [loginForm, setLoginForm] = useState({ email: '', password: '' });
+  const [registerForm, setRegisterForm] = useState({ name: '', email: '', phoneNumber: '', pin: '', confirmPin: '' });
+  const [loginForm, setLoginForm] = useState({ email: '', pin: '' });
   const [profile, setProfile] = useState(null);
   const [status, setStatus] = useState('');
   const [authMode, setAuthMode] = useState('login');
+  const [showRegisterPin, setShowRegisterPin] = useState(true);
+  const [showRegisterConfirmPin, setShowRegisterConfirmPin] = useState(true);
+  const [showLoginPin, setShowLoginPin] = useState(true);
 
   const loadProfile = async () => {
     try {
@@ -24,10 +27,26 @@ const Account = () => {
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    if (registerForm.pin !== registerForm.confirmPin) {
+      setStatus('PINs do not match. Please check both entries.');
+      return;
+    }
+
     try {
-      await apiRequest('/auth/register', { method: 'POST', body: registerForm });
+      await apiRequest('/auth/register', {
+        method: 'POST',
+        body: {
+          name: registerForm.name,
+          email: registerForm.email,
+          phoneNumber: registerForm.phoneNumber,
+          pin: registerForm.pin,
+          confirmPin: registerForm.confirmPin,
+        },
+      });
       setStatus('Account created. Please sign in to continue.');
-      setRegisterForm({ name: '', email: '', password: '' });
+      setRegisterForm({ name: '', email: '', phoneNumber: '', pin: '', confirmPin: '' });
+      setShowRegisterPin(true);
+      setShowRegisterConfirmPin(true);
       setAuthMode('login');
     } catch (error) {
       setStatus(error.message);
@@ -37,11 +56,18 @@ const Account = () => {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const data = await apiRequest('/auth/login', { method: 'POST', body: loginForm });
+      const data = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: {
+          email: loginForm.email,
+          pin: loginForm.pin,
+        },
+      });
       localStorage.setItem('token', data.token);
       localStorage.setItem('userEmail', loginForm.email);
       setStatus('You are signed in. Welcome back.');
-      setLoginForm({ email: '', password: '' });
+      setLoginForm({ email: '', pin: '' });
+      setShowLoginPin(true);
       await loadProfile();
     } catch (error) {
       setStatus(error.message);
@@ -131,18 +157,72 @@ const Account = () => {
               </div>
 
               <div className="form-row">
-                <label className="input-label" htmlFor="register-password">Password</label>
+                <label className="input-label" htmlFor="register-phone">Phone number</label>
                 <input
-                  id="register-password"
+                  id="register-phone"
                   className="input-field"
-                  placeholder="At least 6 characters"
-                  type="password"
-                  value={registerForm.password}
-                  onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
+                  placeholder="e.g. 082 123 4567"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  value={registerForm.phoneNumber}
+                  onChange={(e) => setRegisterForm({ ...registerForm, phoneNumber: e.target.value })}
                   required
-                  minLength={6}
                 />
-                <small className="input-help">Use something memorable but hard for others to guess.</small>
+              </div>
+
+              <div className="form-row">
+                <label className="input-label" htmlFor="register-pin">PIN</label>
+                <div className="input-with-action">
+                  <input
+                    id="register-pin"
+                    className="input-field"
+                    placeholder="Enter a 4 to 6 digit PIN"
+                    type={showRegisterPin ? 'text' : 'password'}
+                    inputMode="numeric"
+                    autoComplete="new-password"
+                    value={registerForm.pin}
+                    onChange={(e) => setRegisterForm({ ...registerForm, pin: e.target.value })}
+                    required
+                    minLength={4}
+                    maxLength={6}
+                  />
+                  <button
+                    type="button"
+                    className="secondary-btn pin-toggle-btn"
+                    onClick={() => setShowRegisterPin((value) => !value)}
+                  >
+                    {showRegisterPin ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+                <small className="input-help">Your PIN is visible while you type so you can check it before continuing.</small>
+              </div>
+
+              <div className="form-row">
+                <label className="input-label" htmlFor="register-confirm-pin">Confirm PIN</label>
+                <div className="input-with-action">
+                  <input
+                    id="register-confirm-pin"
+                    className="input-field"
+                    placeholder="Type the same PIN again"
+                    type={showRegisterConfirmPin ? 'text' : 'password'}
+                    inputMode="numeric"
+                    autoComplete="new-password"
+                    value={registerForm.confirmPin}
+                    onChange={(e) => setRegisterForm({ ...registerForm, confirmPin: e.target.value })}
+                    required
+                    minLength={4}
+                    maxLength={6}
+                  />
+                  <button
+                    type="button"
+                    className="secondary-btn pin-toggle-btn"
+                    onClick={() => setShowRegisterConfirmPin((value) => !value)}
+                  >
+                    {showRegisterConfirmPin ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+                <small className="input-help">Re-enter the PIN so we can confirm it matches.</small>
               </div>
 
               <button className="primary-btn" type="submit">Create my account</button>
@@ -166,16 +246,27 @@ const Account = () => {
               </div>
 
               <div className="form-row">
-                <label className="input-label" htmlFor="login-password">Password</label>
-                <input
-                  id="login-password"
-                  className="input-field"
-                  placeholder="Your password"
-                  type="password"
-                  value={loginForm.password}
-                  onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                  required
-                />
+                <label className="input-label" htmlFor="login-pin">PIN</label>
+                <div className="input-with-action">
+                  <input
+                    id="login-pin"
+                    className="input-field"
+                    placeholder="Your PIN"
+                    type={showLoginPin ? 'text' : 'password'}
+                    inputMode="numeric"
+                    autoComplete="current-password"
+                    value={loginForm.pin}
+                    onChange={(e) => setLoginForm({ ...loginForm, pin: e.target.value })}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="secondary-btn pin-toggle-btn"
+                    onClick={() => setShowLoginPin((value) => !value)}
+                  >
+                    {showLoginPin ? 'Hide' : 'Show'}
+                  </button>
+                </div>
               </div>
 
               <button className="primary-btn" type="submit">Sign in</button>
@@ -190,6 +281,7 @@ const Account = () => {
           <>
             <p><strong>Name:</strong> {profile.name}</p>
             <p><strong>Email:</strong> {profile.email}</p>
+            <p><strong>Phone:</strong> {profile.phone_number || 'Not provided'}</p>
             <p><strong>Member since:</strong> {new Date(profile.created_at).toLocaleDateString()}</p>
             <button className="secondary-btn" onClick={handleLogout}>Logout</button>
           </>
