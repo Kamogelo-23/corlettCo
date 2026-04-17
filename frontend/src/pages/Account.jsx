@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiRequest } from '../lib/api';
 
 const Account = () => {
@@ -96,12 +97,75 @@ const Account = () => {
       <section className="account-shell">
         <aside className="card-panel account-intro">
           <h2>Why create an account?</h2>
-          <ul>
-            <li>Track your orders in one place.</li>
-            <li>Checkout faster next time.</li>
-            <li>Get updates on new drops and restocks.</li>
+          <p className="muted-text">Create your profile once and enjoy a smoother, faster shopping experience every time you visit.</p>
+
+          <ul className="account-benefits">
+            <li className="account-benefit-item">
+              <span className="benefit-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M4 7.5L12 3L20 7.5L12 12L4 7.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M4 16.5L12 21L20 16.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M4 7.5V16.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                  <path d="M20 7.5V16.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                  <path d="M12 12V21" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                </svg>
+              </span>
+              <div className="benefit-copy">
+                <strong>Track your orders in one place</strong>
+                <p>See your order progress and purchase history whenever you need it.</p>
+              </div>
+            </li>
+            <li className="account-benefit-item">
+              <span className="benefit-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 3V7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                  <path d="M6.3 5.3L8.9 7.9" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                  <path d="M3 11.9H7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                  <path d="M17 11.9H21" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                  <path d="M15.1 7.9L17.7 5.3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                  <path d="M7.6 20V16.8C7.6 14.3 9.6 12.3 12.1 12.3H12.2C14.7 12.3 16.7 14.3 16.7 16.8V20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M10.2 20H14.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                </svg>
+              </span>
+              <div className="benefit-copy">
+                <strong>Checkout faster next time</strong>
+                <p>Your details are saved securely, so repeat orders are much quicker.</p>
+              </div>
+            </li>
+            <li className="account-benefit-item">
+              <span className="benefit-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 4.2C9.2 4.2 7 6.4 7 9.2V11.2C7 12.4 6.5 13.6 5.6 14.5L5 15.1C4.5 15.6 4.8 16.5 5.5 16.5H18.5C19.2 16.5 19.5 15.6 19 15.1L18.4 14.5C17.5 13.6 17 12.4 17 11.2V9.2C17 6.4 14.8 4.2 12 4.2Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M10.2 19C10.6 19.7 11.2 20 12 20C12.8 20 13.4 19.7 13.8 19" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                </svg>
+              </span>
+              <div className="benefit-copy">
+                <strong>Get updates on new drops and restocks</strong>
+                <p>Be first to know when limited items launch or your size comes back.</p>
+              </div>
+            </li>
           </ul>
-          <p className="muted-text">Need help? Use the contact page and we will assist you quickly.</p>
+
+          <div className="help-note">
+            <p className="eyebrow support-eyebrow">Support</p>
+            <h3 className="help-note-title">Need account help?</h3>
+            <p className="muted-text">We offer clear, respectful support for sign-in, payments, delivery updates, and account recovery.</p>
+            <div className="support-grid">
+              <a href="tel:+27769064532" className="support-item" aria-label="Call support at +27 76 906 4532">
+                <span className="support-label">Phone</span>
+                <strong>+27 76 906 4532</strong>
+              </a>
+              <a href="mailto:support@corlettco.com" className="support-item" aria-label="Email support at support@corlettco.com">
+                <span className="support-label">Email</span>
+                <strong>support@corlettco.com</strong>
+              </a>
+              <Link to="/contact" className="support-item" aria-label="Open full contact page">
+                <span className="support-label">Contact page</span>
+                <strong>See all support options</strong>
+              </Link>
+            </div>
+            <p className="support-hours">Mon - Fri, 08:30 - 17:30 (CAT) • Same-business-day responses where possible.</p>
+          </div>
         </aside>
 
         <section className="card-panel auth-card" aria-label="Sign in or sign up form">
